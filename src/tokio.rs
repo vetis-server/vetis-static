@@ -38,6 +38,16 @@ impl StaticHook {
         StaticHook { matcher: None, config }
     }
 
+    /// Return reference to the hook configuration
+    pub fn config(&self) -> &StaticHookConfig {
+        &self.config
+    }
+
+    /// Return mutable reference to the hook configuration
+    pub fn config_mut(&mut self) -> &mut StaticHookConfig {
+        &mut self.config
+    }
+
     async fn read_metadata(&self, file_path: &std::path::Path) -> VetisResult<StaticFile> {
         let path = file_path
             .display()
@@ -54,7 +64,7 @@ impl StaticHook {
                     Err(e) => {
                         let message =
                             format!("Error getting metadata for file {:?}: {}", file_path, e);
-                        return Err(VetisError::Host(HostError::Runtime(
+                        return Err(VetisError::host(HostError::Runtime(
                             RuntimeError::new(&message).with_status_code(StatusCode::NOT_FOUND),
                         )));
                     }
@@ -92,7 +102,7 @@ impl StaticHook {
                     match file_data {
                         Ok(data) => StaticFile::Data { data, metadata },
                         Err(e) => {
-                            return Err(VetisError::Host(HostError::Runtime(
+                            return Err(VetisError::host(HostError::Runtime(
                                 RuntimeError::new(&e.to_string())
                                     .with_status_code(StatusCode::NOT_FOUND),
                             )));
@@ -106,7 +116,7 @@ impl StaticHook {
             }
             Err(e) => {
                 let message = format!("Error opening file {}: {}", path, e);
-                Err(VetisError::Host(HostError::Runtime(
+                Err(VetisError::host(HostError::Runtime(
                     RuntimeError::new(&message).with_status_code(StatusCode::NOT_FOUND),
                 )))
             }
@@ -133,7 +143,7 @@ impl StaticHook {
             HeaderValue::from_bytes(b"text/plain")
         }
         .map_err(|e| {
-            VetisError::Host(HostError::Runtime(
+            VetisError::host(HostError::Runtime(
                 RuntimeError::new(&e.to_string())
                     .with_status_code(StatusCode::INTERNAL_SERVER_ERROR),
             ))
@@ -142,7 +152,7 @@ impl StaticHook {
         if let Some(range) = range {
             let range_info = match range
                 .split_once("=")
-                .ok_or(VetisError::Host(HostError::Runtime(
+                .ok_or(VetisError::host(HostError::Runtime(
                     RuntimeError::new("Missing value").with_status_code(StatusCode::BAD_REQUEST),
                 ))) {
                 Ok(info) => info,
@@ -151,7 +161,7 @@ impl StaticHook {
 
             let (unit, range) = range_info;
             if unit != "bytes" {
-                return Err(VetisError::Host(HostError::Runtime(
+                return Err(VetisError::host(HostError::Runtime(
                     RuntimeError::new("Only bytes ranges are allowed!")
                         .with_status_code(StatusCode::BAD_REQUEST),
                 )));
@@ -159,20 +169,20 @@ impl StaticHook {
 
             let (start, end) = range
                 .split_once("-")
-                .ok_or(VetisError::Host(HostError::Runtime(
+                .ok_or(VetisError::host(HostError::Runtime(
                     RuntimeError::new("Invalid format!").with_status_code(StatusCode::BAD_REQUEST),
                 )))?;
             let start = start
                 .parse::<u64>()
                 .map_err(|e| {
-                    VetisError::Host(HostError::Runtime(
+                    VetisError::host(HostError::Runtime(
                         RuntimeError::new(&e.to_string()).with_status_code(StatusCode::BAD_REQUEST),
                     ))
                 })?;
             let end = end
                 .parse::<u64>()
                 .map_err(|e| {
-                    VetisError::Host(HostError::Runtime(
+                    VetisError::host(HostError::Runtime(
                         RuntimeError::new(&e.to_string()).with_status_code(StatusCode::BAD_REQUEST),
                     ))
                 })?;
@@ -217,7 +227,7 @@ impl StaticHook {
                 headers.insert(http::header::CONTENT_LENGTH, len);
             }
             Err(e) => {
-                return Err(VetisError::Host(HostError::Runtime(
+                return Err(VetisError::host(HostError::Runtime(
                     RuntimeError::new(&e.to_string()).with_status_code(StatusCode::BAD_REQUEST),
                 )));
             }
@@ -230,7 +240,7 @@ impl StaticHook {
             http::header::LAST_MODIFIED,
             date.parse()
                 .map_err(|e: http::header::InvalidHeaderValue| {
-                    VetisError::Host(HostError::Runtime(
+                    VetisError::host(HostError::Runtime(
                         RuntimeError::new(&e.to_string()).with_status_code(StatusCode::BAD_REQUEST),
                     ))
                 })?,
@@ -243,7 +253,7 @@ impl StaticHook {
             headers.insert(
                 http::header::CONTENT_TYPE,
                 HeaderValue::from_str(mime_type).map_err(|e| {
-                    VetisError::Host(HostError::Runtime(
+                    VetisError::host(HostError::Runtime(
                         RuntimeError::new(&e.to_string()).with_status_code(StatusCode::BAD_REQUEST),
                     ))
                 })?,
@@ -260,7 +270,7 @@ impl StaticHook {
 }
 
 impl Hook for StaticHook {
-    fn setup<'a>(&'a mut self) -> VetisFutureResult<'a, ()> {
+    fn init<'a>(&'a mut self) -> VetisFutureResult<'a, ()> {
         Box::pin(async move {
             let matcher = if let Some(matcher_config) = self
                 .config
@@ -335,13 +345,13 @@ impl Hook for StaticHook {
                         return Ok((request, response));
                     }
                 }
-                return Err(VetisError::Host(HostError::Runtime(
+                return Err(VetisError::host(HostError::Runtime(
                     RuntimeError::new("Access denied.").with_status_code(StatusCode::FORBIDDEN),
                 )));
             }
 
             if !file.exists() {
-                return Err(VetisError::Host(HostError::Runtime(
+                return Err(VetisError::host(HostError::Runtime(
                     RuntimeError::new("File does not exist")
                         .with_status_code(StatusCode::NOT_FOUND),
                 )));
@@ -350,7 +360,7 @@ impl Hook for StaticHook {
             if let Ok(ext_regex) = ext_regex
                 && !ext_regex.is_match(uri.as_ref())
             {
-                return Err(VetisError::Host(HostError::Runtime(
+                return Err(VetisError::host(HostError::Runtime(
                     RuntimeError::new("Access denied.").with_status_code(StatusCode::FORBIDDEN),
                 )));
             }

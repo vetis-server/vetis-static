@@ -19,7 +19,8 @@ mod tokio {
     use tokio::fs::read_to_string;
     use vetis::{VetisServer, VetisTestResult, host::HostConfig, security::TlsConfig};
     #[allow(unused_imports)]
-    use vetis_log::StderrLogConfig;
+    use vetis_log::appender::StderrLogConfig;
+    #[allow(unused_imports)]
     use vetis_static::StaticHookConfig;
     use vetis_tokio::{ServerConfig, Vetis};
 
@@ -58,7 +59,7 @@ mod tokio {
         )
         .to_be(truthy());
 
-        let mut server = Vetis::from_config(config.server).await?;
+        let mut server = Vetis::from_config(config.server);
         server
             .start()
             .await?;
