@@ -38,7 +38,7 @@ fn test_invalid_extensions() -> VetisTestResult<()> {
     assert!(some_path.is_err());
     assert_eq!(
         some_path.err(),
-        Some(VetisError::Config(ConfigError::Hook("Extensions cannot be empty".into(),)))
+        Some(VetisError::config(ConfigError::Hook("Extensions cannot be empty".into(),)))
     );
 
     Ok(())
@@ -59,7 +59,7 @@ fn test_invalid_directory() -> VetisTestResult<()> {
     assert!(some_path.is_err());
     assert_eq!(
         some_path.err(),
-        Some(VetisError::Config(ConfigError::Hook("Directory cannot be empty".into(),)))
+        Some(VetisError::config(ConfigError::Hook("Directory cannot be empty".into(),)))
     );
 
     Ok(())
@@ -77,7 +77,7 @@ fn test_static_files_config() -> VetisTestResult<()> {
     assert_eq!(
         static_files_config.index_files(),
         Some(Box::new([Str::const_new("index.html"), Str::const_new("index.htm")]) as Box<[Str]>)
-            .as_ref()
+            .as_deref()
     );
     Ok(())
 }

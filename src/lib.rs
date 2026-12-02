@@ -101,30 +101,28 @@ impl StaticHookConfigBuilder {
             .extensions
             .is_empty()
         {
-            return Err(VetisError::Config(ConfigError::Hook("Extensions cannot be empty".into())));
+            return Err(VetisError::config(ConfigError::hook("Extensions cannot be empty")));
         }
         if self
             .directory
             .is_empty()
         {
-            return Err(VetisError::Config(ConfigError::Hook("Directory cannot be empty".into())));
+            return Err(VetisError::config(ConfigError::hook("Directory cannot be empty")));
         }
 
         Ok(StaticHookConfig {
-            matcher: self
-                .matcher
-                .map_or(None, |val| Some(val)),
+            matcher: self.matcher,
             extensions: self.extensions,
             directory: self.directory,
             index_files: self
                 .index_files
-                .map_or(None, |val| Some(val.into_boxed_slice())),
+                .map(|val| val.into_boxed_slice()),
         })
     }
 }
 
 /// Configuration for static file serving.
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct StaticHookConfig {
     matcher: Option<Box<dyn MatcherConfig>>,
     extensions: Str,
@@ -134,9 +132,10 @@ pub struct StaticHookConfig {
 
 #[typetag::serde(name = "static")]
 impl HookConfig for StaticHookConfig {
-    fn matcher(&self) -> Option<&Box<dyn MatcherConfig>> {
+    fn matcher(&self) -> Option<&dyn MatcherConfig> {
         self.matcher
             .as_ref()
+            .map(|m| m.as_ref())
     }
 
     fn boxed_clone(&self) -> Box<dyn HookConfig> {
@@ -172,6 +171,15 @@ impl StaticHookConfig {
         &self.extensions
     }
 
+    /// Returns mutable reference to the extensions.
+    ///
+    /// # Returns
+    ///
+    /// * `&mut str` - The extensions.
+    pub fn extensions_mut(&mut self) -> &mut str {
+        &mut self.extensions
+    }
+
     /// Returns directory
     ///
     /// # Returns
@@ -181,14 +189,33 @@ impl StaticHookConfig {
         &self.directory
     }
 
+    /// Returns mutable reference to the directory.
+    ///
+    /// # Returns
+    ///
+    /// * `&mut str` - The directory.
+    pub fn directory_mut(&mut self) -> &mut str {
+        &mut self.directory
+    }
+
     /// Returns index_files
     ///
     /// # Returns
     ///
-    /// * `&Option<Vec<String>>` - The index_files.
-    pub fn index_files(&self) -> Option<&Box<[Str]>> {
+    /// * `Option<&[Str]>` - The index_files.
+    pub fn index_files(&self) -> Option<&[Str]> {
         self.index_files
-            .as_ref()
+            .as_deref()
+    }
+
+    /// Returns mutable reference to the index_files.
+    ///
+    /// # Returns
+    ///
+    /// * `Option<&mut [Str]>` - The index_files.
+    pub fn index_files_mut(&mut self) -> Option<&mut [Str]> {
+        self.index_files
+            .as_deref_mut()
     }
 }
 
