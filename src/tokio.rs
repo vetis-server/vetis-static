@@ -6,7 +6,7 @@ use hyper_body_utils::HttpBody;
 use std::os::unix::fs::MetadataExt;
 #[cfg(windows)]
 use std::os::windows::fs::MetadataExt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use tokio::fs::File;
 use vetis::{
     Request, Response, Str, VetisFutureResult, VetisResult,
@@ -54,7 +54,7 @@ impl StaticHook {
             .to_string();
 
         let file = File::open(path.clone()).await;
-        let file = match file {
+        match file {
             Ok(file) => {
                 let metadata = match file
                     .metadata()
@@ -120,12 +120,10 @@ impl StaticHook {
                     RuntimeError::new(&message).with_status_code(StatusCode::NOT_FOUND),
                 )))
             }
-        };
-
-        file
+        }
     }
 
-    async fn serve_file(&self, file_path: &PathBuf, range: Option<&str>) -> VetisResult<Response> {
+    async fn serve_file(&self, file_path: &Path, range: Option<&str>) -> VetisResult<Response> {
         let file = self
             .read_metadata(file_path)
             .await?;
@@ -210,9 +208,9 @@ impl StaticHook {
             .body(HttpBody::bytes(file.data().unwrap())))
     }
 
-    async fn serve_metadata(&self, file_path: &PathBuf) -> VetisResult<Response> {
+    async fn serve_metadata(&self, file_path: &Path) -> VetisResult<Response> {
         let file = self
-            .read_metadata(&file_path)
+            .read_metadata(file_path)
             .await?;
 
         let len = file
@@ -272,14 +270,10 @@ impl StaticHook {
 impl Hook for StaticHook {
     fn init<'a>(&'a mut self) -> VetisFutureResult<'a, ()> {
         Box::pin(async move {
-            let matcher = if let Some(matcher_config) = self
+            let matcher = self
                 .config
                 .matcher()
-            {
-                Some(matcher_config.boxed_matcher())
-            } else {
-                None
-            };
+                .map(|matcher_config| matcher_config.boxed_matcher());
             self.matcher = matcher;
             Ok(())
         })
@@ -318,7 +312,7 @@ impl Hook for StaticHook {
                 .uri()
                 .path()
                 .strip_prefix("/")
-                .unwrap_or(&request.uri().path());
+                .unwrap_or(request.uri().path());
 
             let static_dir = if directory.is_relative()
                 && let Some(root_dir) = request.root_directory()
@@ -367,7 +361,7 @@ impl Hook for StaticHook {
 
             if request.method() == http::Method::HEAD {
                 let response = Some(
-                    self.serve_metadata(&file)
+                    self.serve_metadata(file)
                         .await?,
                 );
 
@@ -382,10 +376,7 @@ impl Hook for StaticHook {
                     .headers()
                     .get(http::header::RANGE)
                 {
-                    match header.to_str() {
-                        Ok(v) => Some(v),
-                        Err(_) => None,
-                    }
+                    header.to_str().ok()
                 } else {
                     None
                 }
@@ -394,7 +385,7 @@ impl Hook for StaticHook {
             };
 
             let response = Some(
-                self.serve_file(&file, range)
+                self.serve_file(file, range)
                     .await?,
             );
 
