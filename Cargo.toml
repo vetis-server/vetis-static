@@ -35,9 +35,9 @@ typetag = "0.2.21"
 vetis = { path = "../vetis/vetis" }
 
 [dev-dependencies]
-caramelo = "0.1.5"
-deboa = { version = "0.1.5-beta.3" }
-deboa-tokio = { version = "0.1.4-beta.3", default-features = false, features = [
+caramelo = "0.1.6"
+deboa = { version = "0.1.8" }
+deboa-tokio = { version = "0.2.0", default-features = false, features = [
   "http2",
   "rust-tls",
   "default-rustls-provider",
@@ -46,7 +46,7 @@ deboa-tokio = { version = "0.1.4-beta.3", default-features = false, features = [
 serde_yaml_ng = "0.10.0"
 tokio = { version = "1.54.1", default-features = false, features = ["macros"] }
 vetis-log = { path = "../vetis-log" }
-vetis-macros = { path = "../vetis/vetis-macros" }
+vetis-macros = { path = "../vetis-macros" }
 vetis-matchers = { path = "../vetis-matchers" }
 vetis-tokio = { path = "../vetis-tokio" }
 
