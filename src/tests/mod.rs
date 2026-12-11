@@ -9,11 +9,7 @@ use vetis_matchers::request::PathMatcherConfig;
 #[test]
 fn test_static_path_config() -> VetisTestResult<()> {
     let path_config = StaticHookConfig::builder()
-        .matcher(
-            PathMatcherConfig::builder()
-                .add_path("/test/*")
-                .build()?,
-        )
+        .matcher(PathMatcherConfig::builder().add_path("/test/*").build()?)
         .extensions(".html")
         .directory("./test")
         .build()?;
@@ -27,18 +23,16 @@ fn test_static_path_config() -> VetisTestResult<()> {
 #[test]
 fn test_invalid_extensions() -> VetisTestResult<()> {
     let some_path = StaticHookConfig::builder()
-        .matcher(
-            PathMatcherConfig::builder()
-                .add_path("/test/*")
-                .build()?,
-        )
+        .matcher(PathMatcherConfig::builder().add_path("/test/*").build()?)
         .extensions("")
         .build();
 
     assert!(some_path.is_err());
     assert_eq!(
         some_path.err(),
-        Some(VetisError::config(ConfigError::Hook("Extensions cannot be empty".into(),)))
+        Some(VetisError::config(ConfigError::Hook(
+            "Extensions cannot be empty".into(),
+        )))
     );
 
     Ok(())
@@ -47,11 +41,7 @@ fn test_invalid_extensions() -> VetisTestResult<()> {
 #[test]
 fn test_invalid_directory() -> VetisTestResult<()> {
     let some_path = StaticHookConfig::builder()
-        .matcher(
-            PathMatcherConfig::builder()
-                .add_path("/test/*")
-                .build()?,
-        )
+        .matcher(PathMatcherConfig::builder().add_path("/test/*").build()?)
         .extensions(".html")
         .directory("")
         .build();
@@ -59,7 +49,9 @@ fn test_invalid_directory() -> VetisTestResult<()> {
     assert!(some_path.is_err());
     assert_eq!(
         some_path.err(),
-        Some(VetisError::config(ConfigError::Hook("Directory cannot be empty".into(),)))
+        Some(VetisError::config(ConfigError::Hook(
+            "Directory cannot be empty".into(),
+        )))
     );
 
     Ok(())

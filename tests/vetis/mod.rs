@@ -12,10 +12,7 @@ mod tokio {
     use deboa_tokio::cert::DeboaCertificate;
     use http::{StatusCode, Version};
     use serde::Deserialize;
-    use std::{
-        net::{IpAddr, Ipv4Addr},
-        path::Path,
-    };
+    use std::{net::Ipv4Addr, path::Path};
     use tokio::fs::read_to_string;
     use vetis::{VetisServer, VetisTestResult, host::HostConfig, security::TlsConfig};
     #[allow(unused_imports)]
@@ -37,32 +34,17 @@ mod tokio {
         let config_path = Path::new("files/public/vetis-static.yaml");
         expect(config_path.exists()).to_be(truthy());
 
-        let file = read_to_string(&config_path)
-            .await
-            .unwrap();
+        let file = read_to_string(&config_path).await.unwrap();
         let config = serde_yaml_ng::from_str::<VetisConfig>(&file).unwrap();
-        let config_clone = config
-            .server
-            .clone();
-        expect(
-            config_clone
-                .hosts()
-                .len(),
-        )
-        .to_be(eq(1));
+        let config_clone = config.server.clone();
+        expect(config_clone.hosts().len()).to_be(eq(1));
 
         let host = &config_clone.hosts()[0];
         expect(host.hostname()).to_be(eq("localhost"));
-        expect(
-            host.hooks()
-                .is_some(),
-        )
-        .to_be(truthy());
+        expect(host.hooks().is_some()).to_be(truthy());
 
         let mut server = Vetis::from_config(config.server);
-        server
-            .start()
-            .await?;
+        server.start().await?;
 
         let cert = tokio::fs::read(CA_CERT).await?;
         let client = deboa_tokio::Client::builder()
@@ -76,9 +58,7 @@ mod tokio {
 
         assert_eq!(request.status(), http::StatusCode::OK);
 
-        server
-            .stop()
-            .await?;
+        server.stop().await?;
 
         Ok(())
     }
@@ -96,7 +76,7 @@ mod tokio {
             .root_directory(".")
             .tls(tls_config)
             .add_proto(Version::HTTP_11)
-            .add_bind_address(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 9100)
+            .add_bind_address(Ipv4Addr::UNSPECIFIED, 9100)
             .add_hook(
                 StaticHookConfig::builder()
                     .directory("files/public")
@@ -105,13 +85,9 @@ mod tokio {
             )
             .build()?;
 
-        let mut server = Vetis::builder()
-            .add_host(host_config)
-            .build();
+        let mut server = Vetis::builder().add_host(host_config).build();
 
-        server
-            .start()
-            .await?;
+        server.start().await?;
 
         let cert = tokio::fs::read(CA_CERT).await?;
         let client = deboa_tokio::Client::builder()
@@ -131,16 +107,9 @@ mod tokio {
             "<html>\n<head>\n  <title>\n    Tested!\n  </title>\n</head>\n<body>\n  <p>\n    Tested!\n  </p>\n</body>\n</html>\n"
         };
 
-        expect(
-            request
-                .text()
-                .await?,
-        )
-        .to_be(eq(expected.to_string()));
+        expect(request.text().await?).to_be(eq(expected.to_string()));
 
-        server
-            .stop()
-            .await?;
+        server.stop().await?;
 
         Ok(())
     }
@@ -167,13 +136,9 @@ mod tokio {
             )
             .build()?;
 
-        let mut server = Vetis::builder()
-            .add_host(host_config)
-            .build();
+        let mut server = Vetis::builder().add_host(host_config).build();
 
-        server
-            .start()
-            .await?;
+        server.start().await?;
 
         let cert = tokio::fs::read(CA_CERT).await?;
         let client = deboa_tokio::Client::builder()
@@ -187,9 +152,7 @@ mod tokio {
 
         expect(request.status()).to_be(eq(StatusCode::NOT_FOUND));
 
-        server
-            .stop()
-            .await?;
+        server.stop().await?;
 
         Ok(())
     }

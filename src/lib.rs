@@ -29,8 +29,7 @@ mod tests;
 /// * `String` - The formatted date.
 pub fn format_date(date: SystemTime) -> String {
     let date = OffsetDateTime::from(date);
-    date.format(&Rfc2822)
-        .unwrap()
+    date.format(&Rfc2822).unwrap()
 }
 
 /// Builder for creating `StaticHookConfig` instances.
@@ -97,26 +96,22 @@ impl StaticHookConfigBuilder {
     ///
     /// * `VetisResult<StaticHookConfig>` - The `StaticHookConfig` with the configured settings.
     pub fn build(self) -> VetisResult<StaticHookConfig> {
-        if self
-            .extensions
-            .is_empty()
-        {
-            return Err(VetisError::config(ConfigError::hook("Extensions cannot be empty")));
+        if self.extensions.is_empty() {
+            return Err(VetisError::config(ConfigError::hook(
+                "Extensions cannot be empty",
+            )));
         }
-        if self
-            .directory
-            .is_empty()
-        {
-            return Err(VetisError::config(ConfigError::hook("Directory cannot be empty")));
+        if self.directory.is_empty() {
+            return Err(VetisError::config(ConfigError::hook(
+                "Directory cannot be empty",
+            )));
         }
 
         Ok(StaticHookConfig {
             matcher: self.matcher,
             extensions: self.extensions,
             directory: self.directory,
-            index_files: self
-                .index_files
-                .map(|val| val.into_boxed_slice()),
+            index_files: self.index_files.map(|val| val.into_boxed_slice()),
         })
     }
 }
@@ -133,9 +128,7 @@ pub struct StaticHookConfig {
 #[typetag::serde(name = "static")]
 impl HookConfig for StaticHookConfig {
     fn matcher(&self) -> Option<&dyn MatcherConfig> {
-        self.matcher
-            .as_ref()
-            .map(|m| m.as_ref())
+        self.matcher.as_ref().map(|m| m.as_ref())
     }
 
     fn boxed_clone(&self) -> Box<dyn HookConfig> {
@@ -204,8 +197,7 @@ impl StaticHookConfig {
     ///
     /// * `Option<&[Str]>` - The index_files.
     pub fn index_files(&self) -> Option<&[Str]> {
-        self.index_files
-            .as_deref()
+        self.index_files.as_deref()
     }
 
     /// Returns mutable reference to the index_files.
@@ -214,8 +206,7 @@ impl StaticHookConfig {
     ///
     /// * `Option<&mut [Str]>` - The index_files.
     pub fn index_files_mut(&mut self) -> Option<&mut [Str]> {
-        self.index_files
-            .as_deref_mut()
+        self.index_files.as_deref_mut()
     }
 }
 
