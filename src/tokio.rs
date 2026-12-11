@@ -35,7 +35,10 @@ impl StaticHook {
     ///
     /// * `StaticHook` - The static path
     pub fn new(config: StaticHookConfig) -> StaticHook {
-        StaticHook { matcher: None, config }
+        StaticHook {
+            matcher: None,
+            config,
+        }
     }
 
     /// Return reference to the hook configuration
@@ -49,17 +52,12 @@ impl StaticHook {
     }
 
     async fn read_metadata(&self, file_path: &std::path::Path) -> VetisResult<StaticFile> {
-        let path = file_path
-            .display()
-            .to_string();
+        let path = file_path.display().to_string();
 
         let file = File::open(path.clone()).await;
         match file {
             Ok(file) => {
-                let metadata = match file
-                    .metadata()
-                    .await
-                {
+                let metadata = match file.metadata().await {
                     Ok(metadata) => metadata,
                     Err(e) => {
                         let message =
@@ -70,9 +68,7 @@ impl StaticHook {
                     }
                 };
 
-                let modified = metadata
-                    .modified()
-                    .unwrap_or(std::time::SystemTime::now());
+                let modified = metadata.modified().unwrap_or(std::time::SystemTime::now());
 
                 let file_name = file_path.file_name();
 
@@ -109,7 +105,10 @@ impl StaticHook {
                         }
                     }
                 } else {
-                    StaticFile::File { path: file_path.to_path_buf(), metadata }
+                    StaticFile::File {
+                        path: file_path.to_path_buf(),
+                        metadata,
+                    }
                 };
 
                 Ok(static_file)
@@ -124,18 +123,11 @@ impl StaticHook {
     }
 
     async fn serve_file(&self, file_path: &Path, range: Option<&str>) -> VetisResult<Response> {
-        let file = self
-            .read_metadata(file_path)
-            .await?;
+        let file = self.read_metadata(file_path).await?;
 
-        let filesize = file
-            .metadata()
-            .size();
+        let filesize = file.metadata().size();
 
-        let mimetype = if let Some(mime) = file
-            .metadata()
-            .mime()
-        {
+        let mimetype = if let Some(mime) = file.metadata().mime() {
             HeaderValue::from_bytes(mime.as_bytes())
         } else {
             HeaderValue::from_bytes(b"text/plain")
@@ -148,14 +140,16 @@ impl StaticHook {
         })?;
 
         if let Some(range) = range {
-            let range_info = match range
-                .split_once("=")
-                .ok_or(VetisError::host(HostError::Runtime(
-                    RuntimeError::new("Missing value").with_status_code(StatusCode::BAD_REQUEST),
-                ))) {
-                Ok(info) => info,
-                Err(e) => return Err(e),
-            };
+            let range_info =
+                match range
+                    .split_once("=")
+                    .ok_or(VetisError::host(HostError::Runtime(
+                        RuntimeError::new("Missing value")
+                            .with_status_code(StatusCode::BAD_REQUEST),
+                    ))) {
+                    Ok(info) => info,
+                    Err(e) => return Err(e),
+                };
 
             let (unit, range) = range_info;
             if unit != "bytes" {
@@ -165,25 +159,23 @@ impl StaticHook {
                 )));
             }
 
-            let (start, end) = range
-                .split_once("-")
-                .ok_or(VetisError::host(HostError::Runtime(
-                    RuntimeError::new("Invalid format!").with_status_code(StatusCode::BAD_REQUEST),
-                )))?;
-            let start = start
-                .parse::<u64>()
-                .map_err(|e| {
-                    VetisError::host(HostError::Runtime(
-                        RuntimeError::new(&e.to_string()).with_status_code(StatusCode::BAD_REQUEST),
-                    ))
-                })?;
-            let end = end
-                .parse::<u64>()
-                .map_err(|e| {
-                    VetisError::host(HostError::Runtime(
-                        RuntimeError::new(&e.to_string()).with_status_code(StatusCode::BAD_REQUEST),
-                    ))
-                })?;
+            let (start, end) =
+                range
+                    .split_once("-")
+                    .ok_or(VetisError::host(HostError::Runtime(
+                        RuntimeError::new("Invalid format!")
+                            .with_status_code(StatusCode::BAD_REQUEST),
+                    )))?;
+            let start = start.parse::<u64>().map_err(|e| {
+                VetisError::host(HostError::Runtime(
+                    RuntimeError::new(&e.to_string()).with_status_code(StatusCode::BAD_REQUEST),
+                ))
+            })?;
+            let end = end.parse::<u64>().map_err(|e| {
+                VetisError::host(HostError::Runtime(
+                    RuntimeError::new(&e.to_string()).with_status_code(StatusCode::BAD_REQUEST),
+                ))
+            })?;
             if start > end || start >= filesize {
                 return Ok(Response::builder()
                     .status(http::StatusCode::RANGE_NOT_SATISFIABLE)
@@ -197,30 +189,18 @@ impl StaticHook {
 
         Ok(Response::builder()
             .status(http::StatusCode::OK)
-            .header(
-                http::header::ACCEPT_RANGES,
-                "bytes"
-                    .parse()
-                    .unwrap(),
-            )
+            .header(http::header::ACCEPT_RANGES, "bytes".parse().unwrap())
             .header(http::header::CONTENT_LENGTH, HeaderValue::from(filesize))
             .header(http::header::CONTENT_TYPE, mimetype)
             .body(HttpBody::bytes(file.data().unwrap())))
     }
 
     async fn serve_metadata(&self, file_path: &Path) -> VetisResult<Response> {
-        let file = self
-            .read_metadata(file_path)
-            .await?;
+        let file = self.read_metadata(file_path).await?;
 
-        let len = file
-            .metadata()
-            .size();
+        let len = file.metadata().size();
         let mut headers = HeaderMap::new();
-        match len
-            .to_string()
-            .parse()
-        {
+        match len.to_string().parse() {
             Ok(len) => {
                 headers.insert(http::header::CONTENT_LENGTH, len);
             }
@@ -230,9 +210,7 @@ impl StaticHook {
                 )));
             }
         }
-        let last_modified = file
-            .metadata()
-            .modified();
+        let last_modified = file.metadata().modified();
         let date = format_date(last_modified);
         headers.insert(
             http::header::LAST_MODIFIED,
@@ -244,9 +222,7 @@ impl StaticHook {
                 })?,
         );
 
-        let mime_type = file
-            .metadata()
-            .mime();
+        let mime_type = file.metadata().mime();
         if let Some(mime_type) = mime_type {
             headers.insert(
                 http::header::CONTENT_TYPE,
@@ -280,7 +256,11 @@ impl Hook for StaticHook {
     }
 
     fn has_matches(&self, context: &Context) -> bool {
-        if let Some(matcher) = &self.matcher { matcher.is_match(context) } else { true }
+        if let Some(matcher) = &self.matcher {
+            matcher.is_match(context)
+        } else {
+            true
+        }
     }
 
     fn phase(&self) -> HookPhase {
@@ -288,8 +268,7 @@ impl Hook for StaticHook {
     }
 
     fn matcher_mut(&mut self) -> Option<&mut Box<dyn Matcher>> {
-        self.matcher
-            .as_mut()
+        self.matcher.as_mut()
     }
 
     fn handle<'a>(
@@ -298,15 +277,9 @@ impl Hook for StaticHook {
         _response: Option<Response>,
     ) -> VetisFutureResult<'a, (Request, Option<Response>)> {
         let future = async move {
-            let ext_regex = regex::Regex::new(
-                self.config
-                    .extensions(),
-            );
+            let ext_regex = regex::Regex::new(self.config.extensions());
 
-            let directory = PathBuf::from(
-                self.config
-                    .directory(),
-            );
+            let directory = PathBuf::from(self.config.directory());
 
             let uri = request
                 .uri()
@@ -322,19 +295,18 @@ impl Hook for StaticHook {
                 directory.to_path_buf()
             };
 
-            let file = if uri.is_empty() { &static_dir } else { &static_dir.join(uri) };
-            if let Some(index_files) = self
-                .config
-                .index_files()
+            let file = if uri.is_empty() {
+                &static_dir
+            } else {
+                &static_dir.join(uri)
+            };
+            if let Some(index_files) = self.config.index_files()
                 && file.is_dir()
             {
                 for index in index_files {
                     let path_to_index = static_dir.join(index.as_str());
                     if path_to_index.exists() {
-                        let response = Some(
-                            self.serve_file(&path_to_index, None)
-                                .await?,
-                        );
+                        let response = Some(self.serve_file(&path_to_index, None).await?);
 
                         return Ok((request, response));
                     }
@@ -360,22 +332,13 @@ impl Hook for StaticHook {
             }
 
             if request.method() == http::Method::HEAD {
-                let response = Some(
-                    self.serve_metadata(file)
-                        .await?,
-                );
+                let response = Some(self.serve_metadata(file).await?);
 
                 return Ok((request, response));
             }
 
-            let range = if request
-                .headers()
-                .contains_key(http::header::RANGE)
-            {
-                if let Some(header) = request
-                    .headers()
-                    .get(http::header::RANGE)
-                {
+            let range = if request.headers().contains_key(http::header::RANGE) {
+                if let Some(header) = request.headers().get(http::header::RANGE) {
                     header.to_str().ok()
                 } else {
                     None
@@ -384,10 +347,7 @@ impl Hook for StaticHook {
                 None
             };
 
-            let response = Some(
-                self.serve_file(file, range)
-                    .await?,
-            );
+            let response = Some(self.serve_file(file, range).await?);
 
             Ok((request, response))
         };
