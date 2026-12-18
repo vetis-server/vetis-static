@@ -26,14 +26,6 @@ unsafe impl Sync for StaticHook {}
 
 impl StaticHook {
     /// Create a new static path with provided configuration
-    ///
-    /// # Arguments
-    ///
-    /// * `config` - The configuration for the static path
-    ///
-    /// # Returns
-    ///
-    /// * `StaticHook` - The static path
     pub fn new(config: StaticHookConfig) -> StaticHook {
         StaticHook {
             matcher: None,
