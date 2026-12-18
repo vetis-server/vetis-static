@@ -19,14 +19,6 @@ pub mod tokio;
 mod tests;
 
 /// Format a SystemTime to a string in RFC 2822 format.
-///
-/// # Arguments
-///
-/// * `date` - The SystemTime to format.
-///
-/// # Returns
-///
-/// * `String` - The formatted date.
 pub fn format_date(date: SystemTime) -> String {
     let date = OffsetDateTime::from(date);
     date.format(&Rfc2822).unwrap()
@@ -43,10 +35,6 @@ pub struct StaticHookConfigBuilder {
 impl StaticHookConfigBuilder {
     /// Add a Matcher to hook
     ///
-    /// # Arguments
-    ///
-    /// * `matcher` - Matcher configuration
-    ///
     /// # Notes
     ///
     /// Add a Matcher configuration to the hook, matchers are
@@ -61,40 +49,24 @@ impl StaticHookConfigBuilder {
     }
 
     /// Allow set the extensions of the static path.
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
     pub fn extensions(mut self, extensions: &str) -> Self {
         self.extensions = extensions.into();
         self
     }
 
     /// Allow set the directory of the static path.
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
     pub fn directory(mut self, directory: &str) -> Self {
         self.directory = directory.into();
         self
     }
 
     /// Allow set the index files of the static path.
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
     pub fn index_files(mut self, index_files: Vec<Str>) -> Self {
         self.index_files = Some(index_files);
         self
     }
 
     /// Build the `StaticHookConfig` with the configured settings.
-    ///
-    /// # Returns
-    ///
-    /// * `VetisResult<StaticHookConfig>` - The `StaticHookConfig` with the configured settings.
     pub fn build(self) -> VetisResult<StaticHookConfig> {
         if self.extensions.is_empty() {
             return Err(VetisError::config(ConfigError::hook(
@@ -142,10 +114,6 @@ impl HookConfig for StaticHookConfig {
 
 impl StaticHookConfig {
     /// Allow create a new `StaticHookConfigBuilder` with default settings.
-    ///
-    /// # Returns
-    ///
-    /// * `StaticHookConfigBuilder` - The builder.
     pub fn builder() -> StaticHookConfigBuilder {
         StaticHookConfigBuilder {
             matcher: None,
@@ -156,55 +124,31 @@ impl StaticHookConfig {
     }
 
     /// Returns extensions
-    ///
-    /// # Returns
-    ///
-    /// * `&str` - The extensions.
     pub fn extensions(&self) -> &str {
         &self.extensions
     }
 
     /// Returns mutable reference to the extensions.
-    ///
-    /// # Returns
-    ///
-    /// * `&mut str` - The extensions.
     pub fn extensions_mut(&mut self) -> &mut str {
         &mut self.extensions
     }
 
     /// Returns directory
-    ///
-    /// # Returns
-    ///
-    /// * `&str` - The directory.
     pub fn directory(&self) -> &str {
         &self.directory
     }
 
     /// Returns mutable reference to the directory.
-    ///
-    /// # Returns
-    ///
-    /// * `&mut str` - The directory.
     pub fn directory_mut(&mut self) -> &mut str {
         &mut self.directory
     }
 
     /// Returns index_files
-    ///
-    /// # Returns
-    ///
-    /// * `Option<&[Str]>` - The index_files.
     pub fn index_files(&self) -> Option<&[Str]> {
         self.index_files.as_deref()
     }
 
     /// Returns mutable reference to the index_files.
-    ///
-    /// # Returns
-    ///
-    /// * `Option<&mut [Str]>` - The index_files.
     pub fn index_files_mut(&mut self) -> Option<&mut [Str]> {
         self.index_files.as_deref_mut()
     }
@@ -220,67 +164,31 @@ pub struct StaticFileMetadataBuilder {
 }
 
 impl StaticFileMetadataBuilder {
-    /// Sets the mime type.
-    ///
-    /// # Arguments
-    ///
-    /// * `mime` - The mime type.
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
+    /// Allow set mime type.
     pub fn mime(mut self, mime: Str) -> Self {
         self.mime = Some(mime);
         self
     }
 
-    /// Sets the size.
-    ///
-    /// # Arguments
-    ///
-    /// * `size` - The size.
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
+    /// Allow set size.
     pub fn size(mut self, size: u64) -> Self {
         self.size = size;
         self
     }
 
-    /// Sets the modified time.
-    ///
-    /// # Arguments
-    ///
-    /// * `modified` - The modified time.
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
+    /// Allow set modified time.
     pub fn modified(mut self, modified: std::time::SystemTime) -> Self {
         self.modified = modified;
         self
     }
 
-    /// Sets the etag.
-    ///
-    /// # Arguments
-    ///
-    /// * `etag` - The etag.
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
+    /// Allow set etag.
     pub fn etag(mut self, etag: Str) -> Self {
         self.etag = Some(etag);
         self
     }
 
     /// Builds the `StaticFileMetadata`.
-    ///
-    /// # Returns
-    ///
-    /// * `StaticFileMetadata` - The built metadata.
     pub fn build(self) -> StaticFileMetadata {
         StaticFileMetadata {
             mime: self.mime,
@@ -302,10 +210,6 @@ pub struct StaticFileMetadata {
 
 impl StaticFileMetadata {
     /// Creates a new builder.
-    ///
-    /// # Returns
-    ///
-    /// * `StaticFileMetadataBuilder` - The new builder.
     pub fn builder() -> StaticFileMetadataBuilder {
         StaticFileMetadataBuilder {
             mime: None,
@@ -316,37 +220,21 @@ impl StaticFileMetadata {
     }
 
     /// Returns the mime type.
-    ///
-    /// # Returns
-    ///
-    /// * `Option<&Str>` - The mime type.
     pub fn mime(&self) -> Option<&Str> {
         self.mime.as_ref()
     }
 
     /// Returns the size.
-    ///
-    /// # Returns
-    ///
-    /// * `u64` - The size.
     pub fn size(&self) -> u64 {
         self.size
     }
 
     /// Returns the modified time.
-    ///
-    /// # Returns
-    ///
-    /// * `std::time::SystemTime` - The modified time.
     pub fn modified(&self) -> std::time::SystemTime {
         self.modified
     }
 
     /// Returns the etag.
-    ///
-    /// # Returns
-    ///
-    /// * `Option<&Str>` - The etag.
     pub fn etag(&self) -> Option<&Str> {
         self.etag.as_ref()
     }
@@ -373,10 +261,6 @@ pub enum StaticFile {
 
 impl StaticFile {
     /// Returns the metadata.
-    ///
-    /// # Returns
-    ///
-    /// * `&StaticFileMetadata` - The metadata.
     pub fn metadata(&self) -> &StaticFileMetadata {
         match self {
             StaticFile::Data { metadata, .. } => metadata,
@@ -385,10 +269,6 @@ impl StaticFile {
     }
 
     /// Returns the data if it is in memory.
-    ///
-    /// # Returns
-    ///
-    /// * `Option<&Vec<u8>>` - The data if it is in memory.
     pub fn data(&self) -> Option<&Vec<u8>> {
         match self {
             StaticFile::Data { data, .. } => Some(data),
@@ -397,10 +277,6 @@ impl StaticFile {
     }
 
     /// Returns the path if it is on disk.
-    ///
-    /// # Returns
-    ///
-    /// * `Option<&PathBuf>` - The path if it is on disk.
     pub fn path(&self) -> Option<&PathBuf> {
         match self {
             StaticFile::Data { .. } => None,
