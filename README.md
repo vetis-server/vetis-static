@@ -23,7 +23,7 @@ Add this to your `Cargo.toml`:
 vetis-static = "0.1.1-beta.2"
 ```
 
-### Runtime Features
+### Feature Flags
 
 Choose the appropriate runtime feature for your project:
 
