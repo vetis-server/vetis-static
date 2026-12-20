@@ -31,7 +31,7 @@ serde = { version = "1.0.228", features = ["derive", "rc"] }
 time = "0.3.55"
 tokio = { version = "1.54.1", features = ["fs"], optional = true }
 typetag = "0.2.21"
-vetis = { version = "0.1.7" }
+vetis = { path = "../vetis/vetis" }
 
 [dev-dependencies]
 caramelo = "0.1.7"
