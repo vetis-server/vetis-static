@@ -12,6 +12,7 @@ use vetis::{
     Request, Response, Str, VetisFutureResult, VetisResult,
     errors::{HostError, RuntimeError, VetisError},
     hook::{Hook, HookConfig, HookPhase},
+    host::HostContext,
     matcher::Matcher,
 };
 
@@ -279,8 +280,10 @@ impl Hook for StaticHook {
                 .strip_prefix("/")
                 .unwrap_or(request.uri().path());
 
+            let host_context = request.extensions().get::<HostContext>();
             let static_dir = if directory.is_relative()
-                && let Some(root_dir) = request.root_directory()
+                && let Some(context) = host_context
+                && let Some(root_dir) = context.root_directory()
             {
                 root_dir.join(&directory)
             } else {
