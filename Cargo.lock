@@ -2653,9 +2653,9 @@ dependencies = [
 
 [[package]]
 name = "vetis-log"
-version = "0.1.0-beta.4"
+version = "0.1.0-beta.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "be715b79452d5dd85bff95d9b4c001436789ccfb12b6587dee3b0818a9ef7bf4"
+checksum = "d51f35b6879d7fadfa28a8f2fe5dad20f58747fef6b5deea5be11ced243e067e"
 dependencies = [
  "dashmap",
  "jiff",
