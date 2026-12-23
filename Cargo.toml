@@ -44,7 +44,7 @@ deboa-tokio = { version = "0.2.1-beta.1", default-features = false, features = [
 ] }
 serde_yaml_ng = "0.10.0"
 tokio = { version = "1.55.0", default-features = false, features = ["macros"] }
-vetis-log = { version = "0.1.0-beta.4" }
+vetis-log = { version = "0.1.0-beta.5" }
 vetis-macros = { version = "0.1.4-dev.1" }
 vetis-matchers = { version = "0.1.1-dev.1" }
 vetis-tokio = { version = "0.1.2-dev.1" }
